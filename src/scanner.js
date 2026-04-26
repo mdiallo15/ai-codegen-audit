@@ -40,12 +40,25 @@ export function scanFile(filepath, cwd = process.cwd()) {
   const text = readFileSync(filepath, "utf8");
   const lines = text.split(/\r?\n/);
 
+  // Whole-file suppression: a line in the first 5 containing
+  // `audit-ignore-file` skips this file entirely. Useful for fixtures.
+  const head = lines.slice(0, 5).join("\n");
+  if (/audit-ignore-file/.test(head)) return findings;
+
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i] ?? "";
     // Skip pure comment lines so we don't flag rule docs in the scanner itself.
     if (/^\s*(\/\/|\*|#)/.test(line)) continue;
+    // Per-line suppression: `// audit-ignore` or `// audit-ignore JS003`
+    const ignoreMatch = line.match(/audit-ignore(?:\s+([A-Z]+\d+(?:\s*,\s*[A-Z]+\d+)*))?/);
+    const ignoredIds = ignoreMatch
+      ? ignoreMatch[1]
+        ? new Set(ignoreMatch[1].split(/\s*,\s*/))
+        : new Set(["*"])
+      : null;
 
     for (const rule of RULES) {
+      if (ignoredIds && (ignoredIds.has("*") || ignoredIds.has(rule.id))) continue;
       const m = rule.pattern.exec(line);
       if (!m) continue;
       if (rule.unless && rule.unless.test(line)) continue;

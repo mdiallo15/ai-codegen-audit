@@ -53,6 +53,20 @@ npm test
 Runs against two fixtures: `tests/fixtures/insecure.ts` (must hit every
 rule) and `tests/fixtures/clean.ts` (must produce zero findings).
 
+## Suppressing false positives
+
+Two directives:
+
+```ts
+// audit-ignore-file
+// (place anywhere in the first 5 lines — skips the whole file)
+
+const html = userInput; // audit-ignore JS003 — sanitized upstream
+const html = userInput; // audit-ignore   (suppresses every rule on this line)
+```
+
+Use sparingly. Document the reason in the comment.
+
 ## Roadmap
 
 - [ ] Python rules (Django/Flask SQLi, `pickle.load`, `subprocess.shell=True`)

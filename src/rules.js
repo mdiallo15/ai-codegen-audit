@@ -1,3 +1,6 @@
+// audit-ignore-file — this file declares pattern strings for security rules,
+// which would otherwise self-flag.
+//
 // Rule definitions.
 //
 // Every rule maps to a CWE and an OWASP Top 10 (2021) category. Rules are
