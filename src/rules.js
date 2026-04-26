@@ -53,7 +53,8 @@ export const RULES = [
     cwe: "CWE-79",
     owasp: "A03 Injection",
     pattern: /\.(inner|outer)HTML\s*=|document\.write\s*\(/,
-    rationale: "Concatenating user input into DOM HTML is the classic XSS sink.",
+    rationale:
+      "Concatenating user input into DOM HTML is the classic XSS sink.",
     remediation:
       "Use textContent, DOM APIs, or a sanitizer (DOMPurify). In React, never bypass JSX.",
   },
@@ -66,7 +67,8 @@ export const RULES = [
     pattern: /dangerouslySetInnerHTML/,
     rationale:
       "Bypasses React's escaping. Safe only if the HTML was just sanitized.",
-    remediation: "Sanitize with DOMPurify before injection or render text instead.",
+    remediation:
+      "Sanitize with DOMPurify before injection or render text instead.",
   },
   {
     id: "JS005",
@@ -101,9 +103,9 @@ export const RULES = [
     cwe: "CWE-327",
     owasp: "A02 Cryptographic Failures",
     pattern: /crypto\.createCipher\s*\(/,
-    rationale:
-      "Deprecated since Node 10. Derives keys via MD5 and lacks IVs.",
-    remediation: "Use crypto.createCipheriv with AES-GCM and a fresh random IV.",
+    rationale: "Deprecated since Node 10. Derives keys via MD5 and lacks IVs.",
+    remediation:
+      "Use crypto.createCipheriv with AES-GCM and a fresh random IV.",
   },
   {
     id: "JS008",
@@ -128,7 +130,8 @@ export const RULES = [
       /\b(query|execute|raw)\s*\(\s*[`"'][^`"']*(SELECT|INSERT|UPDATE|DELETE)[^`"']*\$\{/i,
     rationale:
       "Interpolating values into SQL strings is the textbook injection sink.",
-    remediation: "Use parameterized queries / prepared statements / ORM bindings.",
+    remediation:
+      "Use parameterized queries / prepared statements / ORM bindings.",
   },
   {
     id: "JS010",
@@ -161,7 +164,8 @@ export const RULES = [
     severity: "medium",
     cwe: "CWE-916",
     owasp: "A02 Cryptographic Failures",
-    pattern: /bcrypt(?:js)?\.(?:hash|hashSync|genSalt|genSaltSync)\s*\(\s*[^,)]*,\s*([0-9]+)/,
+    pattern:
+      /bcrypt(?:js)?\.(?:hash|hashSync|genSalt|genSaltSync)\s*\(\s*[^,)]*,\s*([0-9]+)/,
     rationale:
       "Cost factor < 10 is too cheap on modern hardware; passwords crack quickly.",
     remediation: "Use ≥ 12 (re-evaluate yearly). Or migrate to argon2id.",

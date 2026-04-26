@@ -45,20 +45,29 @@ export function scanFile(filepath, cwd = process.cwd()) {
   const head = lines.slice(0, 5).join("\n");
   if (/audit-ignore-file/.test(head)) return findings;
 
+  const parseIgnore = (s) => {
+    const m = s.match(
+      /audit-ignore(?:\s+([A-Z]+\d+(?:\s*,\s*[A-Z]+\d+)*))?/,
+    );
+    if (!m) return null;
+    return m[1] ? new Set(m[1].split(/\s*,\s*/)) : new Set(["*"]);
+  };
+
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i] ?? "";
     // Skip pure comment lines so we don't flag rule docs in the scanner itself.
     if (/^\s*(\/\/|\*|#)/.test(line)) continue;
-    // Per-line suppression: `// audit-ignore` or `// audit-ignore JS003`
-    const ignoreMatch = line.match(/audit-ignore(?:\s+([A-Z]+\d+(?:\s*,\s*[A-Z]+\d+)*))?/);
-    const ignoredIds = ignoreMatch
-      ? ignoreMatch[1]
-        ? new Set(ignoreMatch[1].split(/\s*,\s*/))
-        : new Set(["*"])
-      : null;
+    // Per-line suppression: `// audit-ignore` or `// audit-ignore JS003`,
+    // accepted on the same line, the previous line, or the next line so
+    // formatters that wrap JSX comments to their own line still suppress.
+    const prev = i > 0 ? (lines[i - 1] ?? "") : "";
+    const next = i + 1 < lines.length ? (lines[i + 1] ?? "") : "";
+    const ignoredIds =
+      parseIgnore(line) ?? parseIgnore(prev) ?? parseIgnore(next);
 
     for (const rule of RULES) {
-      if (ignoredIds && (ignoredIds.has("*") || ignoredIds.has(rule.id))) continue;
+      if (ignoredIds && (ignoredIds.has("*") || ignoredIds.has(rule.id)))
+        continue;
       const m = rule.pattern.exec(line);
       if (!m) continue;
       if (rule.unless && rule.unless.test(line)) continue;
